@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { authApi } from '../../services/api';
 import { AuthAlert, AuthButton, AuthField, AuthHeading } from '../../features/auth/AuthUI';
-import { CONNECTION_ERROR } from '../../features/auth/authMessages';
+import { CONNECTION_ERROR } from '../../features/auth/AuthMessages';
 
 // ── Password strength ──────────────────────────────────────────────────────────
 const PASSWORD_RULES = [

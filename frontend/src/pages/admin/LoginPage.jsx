@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../features/auth/AuthContext';
 import { AuthAlert, AuthButton, AuthField, AuthHeading } from '../../features/auth/AuthUI';
-import { getAuthErrorMessage } from '../../features/auth/authMessages';
+import { getAuthErrorMessage } from '../../features/auth/AuthMessages';
 import { resolveAdminRedirect } from '../../features/auth/redirect';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
