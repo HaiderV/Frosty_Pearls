@@ -12,6 +12,17 @@ export const apiLimiter = rateLimit({
   },
 });
 
+export const publicReviewSubmissionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isProduction ? 5 : 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many review submissions. Please try again later.',
+  },
+});
+
 export const authSensitiveLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: env.isProduction ? 10 : 30,

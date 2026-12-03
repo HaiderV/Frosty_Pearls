@@ -72,7 +72,7 @@ export async function adminGetAnnouncement(req, res) {
 
 export async function adminCreateAnnouncement(req, res) {
   const fields = validateCreateAnnouncement(req.body);
-  const announcement = await createAnnouncement(fields);
+  const announcement = await createAnnouncement(fields, req.file);
 
   res.status(201).json({
     success: true,
@@ -83,7 +83,7 @@ export async function adminCreateAnnouncement(req, res) {
 
 export async function adminUpdateAnnouncement(req, res) {
   const fields = validateUpdateAnnouncement(req.body);
-  const announcement = await updateAnnouncement(req.params.id, fields);
+  const announcement = await updateAnnouncement(req.params.id, fields, req.file);
 
   res.status(200).json({
     success: true,
@@ -97,7 +97,7 @@ export async function adminDeleteAnnouncement(req, res) {
 
   res.status(200).json({
     success: true,
-    message: 'Announcement deactivated (soft deleted) successfully.',
+    message: 'Announcement deleted permanently.',
     data: result,
   });
 }

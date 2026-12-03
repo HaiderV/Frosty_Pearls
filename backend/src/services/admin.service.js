@@ -201,3 +201,116 @@ export async function updateAdminStatus({ adminId, isActive, actingAdminId }) {
     client.release();
   }
 }
+
+async function permanentlyRemoveAdmin(client, target) {
+  await client.query('DELETE FROM "session" WHERE "userId" = $1;', [target.auth_user_id]);
+  await client.query('DELETE FROM "account" WHERE "userId" = $1;', [target.auth_user_id]);
+  await client.query('DELETE FROM admins WHERE id = $1;', [target.id]);
+  await client.query('DELETE FROM "user" WHERE id = $1;', [target.auth_user_id]);
+}
+
+export async function deleteAdminAccount({ adminId, actingAdminId }) {
+  if (!UUID_REGEX.test(String(adminId || ''))) {
+    throw createHttpError('Invalid administrator ID format.', 400);
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const { rows: targetRows } = await client.query(
+      `SELECT id, auth_user_id, name, email, role, is_active
+       FROM admins
+       WHERE id = $1
+       LIMIT 1
+       FOR UPDATE;`,
+      [adminId]
+    );
+
+    if (targetRows.length === 0) {
+      throw createHttpError('Administrator not found.', 404);
+    }
+
+    const target = targetRows[0];
+
+    if (target.id === actingAdminId) {
+      throw createHttpError(
+        'You cannot delete your own account.',
+        400
+      );
+    }
+
+    if (target.role === 'owner') {
+      throw createHttpError('An owner account cannot be deleted.', 403);
+    }
+
+    if (target.is_active) {
+      const { rows: activeRows } = await client.query(
+        'SELECT id FROM admins WHERE is_active = true FOR UPDATE;'
+      );
+      if (activeRows.length <= 1) {
+        throw createHttpError(
+          'Cannot delete the last active administrator account.',
+          400
+        );
+      }
+    }
+
+    await permanentlyRemoveAdmin(client, target);
+    await client.query('COMMIT');
+    return { id: target.id, name: target.name, email: target.email };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function deactivateMyAdminAccount({ actingAdminId }) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const { rows: targetRows } = await client.query(
+      `SELECT id, auth_user_id, name, email, role, is_active
+       FROM admins
+       WHERE id = $1
+       LIMIT 1
+       FOR UPDATE;`,
+      [actingAdminId]
+    );
+
+    if (targetRows.length === 0) {
+      throw createHttpError('Administrator not found.', 404);
+    }
+
+    const target = targetRows[0];
+
+    if (target.role === 'owner') {
+      throw createHttpError('The owner account cannot be deactivated.', 403);
+    }
+
+    const { rows } = await client.query(
+      `UPDATE admins
+       SET is_active = false, updated_at = NOW()
+       WHERE id = $1
+       RETURNING id, auth_user_id, name, email, role, is_active;`,
+      [target.id]
+    );
+
+    await client.query('DELETE FROM "session" WHERE "userId" = $1;', [
+      target.auth_user_id,
+    ]);
+
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}

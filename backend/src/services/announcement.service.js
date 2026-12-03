@@ -1,5 +1,6 @@
 import { query } from '../config/db.js';
 import { isValidUUID, assertValidDateRange } from '../utils/announcement.validation.js';
+import { deleteImage, uploadImage } from './cloudinary.service.js';
 
 function createHttpError(message, statusCode) {
   const err = new Error(message);
@@ -25,7 +26,7 @@ export async function getPublicAnnouncements({ limit, offset }) {
   const listSql = `
     SELECT
       id, title, message, cta_label, cta_url,
-      start_at, expires_at, sort_order, created_at, updated_at
+      image_url, start_at, expires_at, sort_order, created_at, updated_at
     FROM announcements
     WHERE ${PUBLIC_WINDOW_WHERE}
     ORDER BY sort_order ASC, created_at DESC
@@ -49,7 +50,7 @@ export async function getPublicAnnouncementById(id) {
   const { rows } = await query(
     `SELECT
        id, title, message, cta_label, cta_url,
-       start_at, expires_at, sort_order, created_at, updated_at
+       image_url, start_at, expires_at, sort_order, created_at, updated_at
      FROM announcements
      WHERE id = $1 AND ${PUBLIC_WINDOW_WHERE}
      LIMIT 1;`,
@@ -86,7 +87,7 @@ export async function getAdminAnnouncements(filters) {
 
   const listSql = `
     SELECT
-      id, title, message, cta_label, cta_url,
+      id, title, message, cta_label, cta_url, image_url,
       is_active, start_at, expires_at, sort_order, created_at, updated_at
     FROM announcements
     ${where}
@@ -110,7 +111,7 @@ export async function getAdminAnnouncementById(id) {
 
   const { rows } = await query(
     `SELECT
-       id, title, message, cta_label, cta_url,
+       id, title, message, cta_label, cta_url, image_url,
        is_active, start_at, expires_at, sort_order, created_at, updated_at
      FROM announcements
      WHERE id = $1
@@ -122,7 +123,7 @@ export async function getAdminAnnouncementById(id) {
 
 // ─────────────────────────── CREATE ───────────────────────────────────
 
-export async function createAnnouncement(fields) {
+export async function createAnnouncement(fields, imageFile) {
   const {
     title,
     message,
@@ -134,20 +135,52 @@ export async function createAnnouncement(fields) {
     sort_order,
   } = fields;
 
-  const { rows } = await query(
-    `INSERT INTO announcements
-       (title, message, cta_label, cta_url, is_active, start_at, expires_at, sort_order)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-     RETURNING *;`,
-    [title, message, cta_label, cta_url, is_active, start_at, expires_at, sort_order]
-  );
+  const uploaded = imageFile
+    ? await uploadImage({
+        buffer: imageFile.buffer,
+        mimetype: imageFile.mimetype,
+        size: imageFile.size,
+        originalname: imageFile.originalname,
+        folder: 'announcements',
+      })
+    : null;
 
-  return rows[0];
+  try {
+    const { rows } = await query(
+      `INSERT INTO announcements
+         (title, message, cta_label, cta_url, image_url, is_active, start_at, expires_at, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING *;`,
+      [
+        title,
+        message,
+        cta_label,
+        cta_url,
+        uploaded?.secureUrl ?? null,
+        is_active,
+        start_at,
+        expires_at,
+        sort_order,
+      ]
+    );
+
+    return rows[0];
+  } catch (error) {
+    if (uploaded?.publicId) {
+      await deleteImage(uploaded.publicId).catch((cleanupError) =>
+        console.error(
+          '[CLOUDINARY] Failed to clean up announcement image after failed insert:',
+          cleanupError.message
+        )
+      );
+    }
+    throw error;
+  }
 }
 
 // ─────────────────────────── UPDATE ───────────────────────────────────
 
-export async function updateAnnouncement(id, fields) {
+export async function updateAnnouncement(id, fields, imageFile) {
   if (!isValidUUID(id)) throw createHttpError('Invalid announcement ID.', 400);
 
   const existing = await getAdminAnnouncementById(id);
@@ -157,48 +190,76 @@ export async function updateAnnouncement(id, fields) {
   const effectiveExpiresAt = fields.expires_at !== undefined ? fields.expires_at : existing.expires_at;
   assertValidDateRange(effectiveStartAt, effectiveExpiresAt);
 
-  const setClauses = [];
-  const params = [];
+  const uploaded = imageFile
+    ? await uploadImage({
+        buffer: imageFile.buffer,
+        mimetype: imageFile.mimetype,
+        size: imageFile.size,
+        originalname: imageFile.originalname,
+        folder: 'announcements',
+      })
+    : null;
 
-  const updatable = [
-    'title',
-    'message',
-    'cta_label',
-    'cta_url',
-    'is_active',
-    'start_at',
-    'expires_at',
-    'sort_order',
-  ];
+  try {
+    const setClauses = [];
+    const params = [];
 
-  for (const col of updatable) {
-    if (fields[col] !== undefined) {
-      params.push(fields[col]);
-      setClauses.push(`${col} = $${params.length}`);
+    const updatable = [
+      'title',
+      'message',
+      'cta_label',
+      'cta_url',
+      'is_active',
+      'start_at',
+      'expires_at',
+      'sort_order',
+    ];
+
+    for (const col of updatable) {
+      if (fields[col] !== undefined) {
+        params.push(fields[col]);
+        setClauses.push(`${col} = $${params.length}`);
+      }
     }
+
+    if (uploaded) {
+      params.push(uploaded.secureUrl);
+      setClauses.push(`image_url = $${params.length}`);
+    }
+
+    params.push(id);
+    setClauses.push('updated_at = NOW()');
+
+    const { rows } = await query(
+      `UPDATE announcements SET ${setClauses.join(', ')} WHERE id = $${params.length} RETURNING *;`,
+      params
+    );
+
+    if (rows.length === 0) throw createHttpError('Announcement not found.', 404);
+
+    return rows[0];
+  } catch (error) {
+    if (uploaded?.publicId) {
+      await deleteImage(uploaded.publicId).catch((cleanupError) =>
+        console.error(
+          '[CLOUDINARY] Failed to clean up replacement announcement image after failed update:',
+          cleanupError.message
+        )
+      );
+    }
+    throw error;
   }
-
-  params.push(id);
-  setClauses.push('updated_at = NOW()');
-
-  const { rows } = await query(
-    `UPDATE announcements SET ${setClauses.join(', ')} WHERE id = $${params.length} RETURNING *;`,
-    params
-  );
-
-  return rows[0];
 }
 
-// ─────────────────────────── SOFT DELETE ──────────────────────────────
+// ─────────────────────────── HARD DELETE ──────────────────────────────
 
 export async function softDeleteAnnouncement(id) {
   if (!isValidUUID(id)) throw createHttpError('Invalid announcement ID.', 400);
 
   const { rows } = await query(
-    `UPDATE announcements
-     SET is_active = false, updated_at = NOW()
+    `DELETE FROM announcements
      WHERE id = $1
-     RETURNING id, title, is_active;`,
+     RETURNING id, title;`,
     [id]
   );
 

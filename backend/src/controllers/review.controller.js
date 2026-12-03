@@ -4,7 +4,7 @@ import {
   getAdminReviewById,
   createReview,
   updateReview,
-  softDeleteReview,
+  deleteReview,
 } from '../services/review.service.js';
 
 import {
@@ -34,6 +34,26 @@ export async function listPublicReviews(req, res) {
     message: 'Reviews fetched successfully.',
     data: reviews,
     pagination: paginate(total, filters.page, filters.limit),
+  });
+}
+
+export async function createPublicReview(req, res) {
+  const fields = validateCreateReview({
+    customer_name: req.body?.customer_name,
+    review_text: req.body?.review_text,
+    rating: req.body?.rating,
+    source: 'manual',
+    external_review_id: null,
+    is_published: true,
+    is_featured: false,
+    sort_order: 0,
+  });
+  const review = await createReview(fields);
+
+  res.status(201).json({
+    success: true,
+    message: 'Review submitted and published successfully.',
+    data: review,
   });
 }
 
@@ -82,11 +102,11 @@ export async function adminUpdateReview(req, res) {
 }
 
 export async function adminDeleteReview(req, res) {
-  const result = await softDeleteReview(req.params.id);
+  const result = await deleteReview(req.params.id);
 
   res.status(200).json({
     success: true,
-    message: 'Review unpublished (soft deleted) successfully.',
+    message: 'Review deleted successfully.',
     data: result,
   });
 }

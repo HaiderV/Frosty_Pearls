@@ -18,6 +18,7 @@ import reviewRoutes from './routes/review.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import devUploadRoutes from './routes/devUpload.routes.js';
+import authExtRoutes from './routes/auth-ext.routes.js';
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use('/api/auth/sign-in', authSensitiveLimiter);
 app.use('/api/auth/request-password-reset', authSensitiveLimiter);
 app.use('/api/auth/forget-password', authSensitiveLimiter);
 app.use('/api/auth/reset-password', authSensitiveLimiter);
+app.use('/api/auth-ext/forgot-password', authSensitiveLimiter);
 
 // Better Auth handler MUST be mounted before body parsers (express.json / urlencoded)
 app.all('/api/auth/*splat', toNodeHandler(auth));
@@ -56,6 +58,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Application routes
 app.use('/api/health', healthRoutes);
+app.use('/api/auth-ext', authExtRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -67,6 +70,14 @@ app.use('/api/admin/dashboard', dashboardRoutes);
 if (!env.isProduction) {
   app.use('/api/dev/upload-test', devUploadRoutes);
 }
+
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Frosty Pearls backend server is running',
+    environment: env.nodeEnv,
+  });
+});
 
 // 404 and centralized error handling
 app.use(notFoundHandler);

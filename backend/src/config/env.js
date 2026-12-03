@@ -30,13 +30,31 @@ if (Number.isNaN(parsedPort) || parsedPort <= 0) {
   process.exit(1);
 }
 
+const ALLOWED_EMAIL_PROVIDERS = ['emailjs', 'resend'];
+const rawEmailProvider = process.env.EMAIL_PROVIDER?.trim().toLowerCase() || 'emailjs';
+if (!ALLOWED_EMAIL_PROVIDERS.includes(rawEmailProvider)) {
+  console.error(
+    `[ENV ERROR] EMAIL_PROVIDER must be one of: ${ALLOWED_EMAIL_PROVIDERS.join(', ')}`
+  );
+  process.exit(1);
+}
+
 const nodeEnv = process.env.NODE_ENV?.trim() || 'development';
 const isProduction = nodeEnv === 'production';
 
+const emailProviderVars =
+  rawEmailProvider === 'emailjs'
+    ? [
+        'EMAILJS_SERVICE_ID',
+        'EMAILJS_TEMPLATE_ID',
+        'EMAILJS_PUBLIC_KEY',
+        'EMAILJS_PRIVATE_KEY',
+      ]
+    : ['RESEND_API_KEY', 'EMAIL_FROM'];
+
 if (isProduction) {
   const prodRequired = [
-    'RESEND_API_KEY',
-    'EMAIL_FROM',
+    ...emailProviderVars,
     'CLOUDINARY_CLOUD_NAME',
     'CLOUDINARY_API_KEY',
     'CLOUDINARY_API_SECRET',
@@ -53,9 +71,14 @@ if (isProduction) {
     process.exit(1);
   }
 } else {
-  if (!process.env.RESEND_API_KEY?.trim() || !process.env.EMAIL_FROM?.trim()) {
+  const missingDevEmail = emailProviderVars.filter((key) => {
+    const value = process.env[key];
+    return !value || value.trim() === '';
+  });
+
+  if (missingDevEmail.length > 0) {
     console.warn(
-      '[ENV WARN] RESEND_API_KEY or EMAIL_FROM is not set. Password-reset emails will fail until configured.'
+      `[ENV WARN] Missing ${rawEmailProvider} variable(s): ${missingDevEmail.join(', ')}. Password-reset emails will fail until configured.`
     );
   }
 }
@@ -128,7 +151,14 @@ export const env = Object.freeze({
       `${frontendUrl}/admin/reset-password`,
   }),
   email: Object.freeze({
+    provider: rawEmailProvider,
+    from: process.env.EMAIL_FROM?.trim() || 'Frosty Pearls',
     resendApiKey: process.env.RESEND_API_KEY?.trim() || '',
-    from: process.env.EMAIL_FROM?.trim() || '',
+    emailjs: Object.freeze({
+      serviceId: process.env.EMAILJS_SERVICE_ID?.trim() || '',
+      templateId: process.env.EMAILJS_TEMPLATE_ID?.trim() || '',
+      publicKey: process.env.EMAILJS_PUBLIC_KEY?.trim() || '',
+      privateKey: process.env.EMAILJS_PRIVATE_KEY?.trim() || '',
+    }),
   }),
 });

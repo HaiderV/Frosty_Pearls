@@ -101,7 +101,7 @@ export async function adminDeleteProduct(req, res) {
 
   res.status(200).json({
     success: true,
-    message: 'Product deactivated (soft deleted) successfully.',
+    message: 'Product deleted permanently.',
     data: result,
   });
 }

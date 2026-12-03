@@ -13,6 +13,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "@emailjs/nodejs": "^5.0.2",
     "better-auth": "^1.7.29",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.6",

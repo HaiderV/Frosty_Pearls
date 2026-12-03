@@ -86,7 +86,7 @@ export async function adminDeleteGalleryImage(req, res) {
 
   res.status(200).json({
     success: true,
-    message: 'Gallery image deactivated (soft deleted) successfully.',
+    message: 'Gallery image deleted permanently.',
     data: result,
   });
 }

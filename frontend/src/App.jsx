@@ -1,12 +1,13 @@
-import './App.css'
+import { RouterProvider } from 'react-router-dom';
+import { router } from './app/router';
+import { AppProviders } from './app/providers';
 
 function App() {
-
   return (
-    <>
-      <h1>Haider</h1>
-    </>
-  )
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
+  );
 }
 
-export default App
+export default App;

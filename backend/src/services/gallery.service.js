@@ -233,20 +233,27 @@ export async function updateGalleryImage(id, fields, imageFile) {
   }
 }
 
-// ─────────────────────────── SOFT DELETE ──────────────────────────────
+// ─────────────────────────── HARD DELETE ──────────────────────────────
 
 export async function softDeleteGalleryImage(id) {
   if (!isValidUUID(id)) throw createHttpError('Invalid gallery image ID.', 400);
 
   const { rows } = await query(
-    `UPDATE gallery_images
-     SET is_active = false, updated_at = NOW()
+    `DELETE FROM gallery_images
      WHERE id = $1
-     RETURNING id, title, is_active;`,
+     RETURNING id, title, cloudinary_public_id;`,
     [id]
   );
 
   if (rows.length === 0) throw createHttpError('Gallery image not found.', 404);
-  return rows[0];
+
+  const deleted = rows[0];
+  if (deleted.cloudinary_public_id) {
+    await deleteImage(deleted.cloudinary_public_id).catch((e) =>
+      console.error('[CLOUDINARY] Failed to delete gallery image:', e.message)
+    );
+  }
+
+  return { id: deleted.id, title: deleted.title };
 }
 

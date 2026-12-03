@@ -40,7 +40,11 @@ export async function requireActiveAdmin(req, res, next) {
       [req.authUser.id]
     );
 
-    if (rows.length === 0 || !rows[0].is_active || rows[0].role !== 'admin') {
+    if (
+      rows.length === 0 ||
+      !rows[0].is_active ||
+      !['admin', 'owner'].includes(rows[0].role)
+    ) {
       return res.status(403).json({
         success: false,
         message: 'Administrator account is inactive or not authorized.',
@@ -55,10 +59,24 @@ export async function requireActiveAdmin(req, res, next) {
 }
 
 export function requireAdmin(req, res, next) {
-  if (!req.admin || !req.admin.is_active || req.admin.role !== 'admin') {
+  if (
+    !req.admin ||
+    !req.admin.is_active ||
+    !['admin', 'owner'].includes(req.admin.role)
+  ) {
     return res.status(403).json({
       success: false,
       message: 'Administrator privileges are required.',
+    });
+  }
+  next();
+}
+
+export function requireOwner(req, res, next) {
+  if (!req.admin || !req.admin.is_active || req.admin.role !== 'owner') {
+    return res.status(403).json({
+      success: false,
+      message: 'Only the Owner can perform this action.',
     });
   }
   next();

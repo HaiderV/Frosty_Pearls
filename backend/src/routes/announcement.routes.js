@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireActiveAdmin, requireAdmin } from '../middleware/auth.middleware.js';
+import { optionalImageUpload } from '../middleware/optionalUpload.middleware.js';
 import {
   listPublicAnnouncements,
   getPublicAnnouncement,
@@ -17,8 +18,8 @@ const requireActiveAdminChain = [requireAuth, requireActiveAdmin, requireAdmin];
 // ─── ADMIN routes — must be declared BEFORE the /:id wildcard ─────────
 router.get('/admin', requireActiveAdminChain, listAdminAnnouncements);
 router.get('/admin/:id', requireActiveAdminChain, adminGetAnnouncement);
-router.post('/', requireActiveAdminChain, adminCreateAnnouncement);
-router.patch('/:id', requireActiveAdminChain, adminUpdateAnnouncement);
+router.post('/', requireActiveAdminChain, optionalImageUpload, adminCreateAnnouncement);
+router.patch('/:id', requireActiveAdminChain, optionalImageUpload, adminUpdateAnnouncement);
 router.delete('/:id', requireActiveAdminChain, adminDeleteAnnouncement);
 
 // ─── PUBLIC routes ────────────────────────────────────────────────────

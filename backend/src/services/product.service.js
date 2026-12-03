@@ -356,18 +356,26 @@ export async function updateProduct(id, fields, imageFile) {
   }
 }
 
-// ─────────────────────────── SOFT DELETE ──────────────────────────────
+// ─────────────────────────── HARD DELETE ──────────────────────────────
 
 export async function softDeleteProduct(id) {
   if (!isValidUUID(id)) throw createHttpError('Invalid product ID.', 400);
 
   const { rows } = await query(
-    `UPDATE products SET is_active = false, updated_at = NOW() WHERE id = $1 RETURNING id, name, is_active;`,
+    `DELETE FROM products WHERE id = $1 RETURNING id, name, cloudinary_public_id;`,
     [id]
   );
 
   if (rows.length === 0) throw createHttpError('Product not found.', 404);
-  return rows[0];
+
+  const deleted = rows[0];
+  if (deleted.cloudinary_public_id) {
+    await deleteImage(deleted.cloudinary_public_id).catch((e) =>
+      console.error('[CLOUDINARY] Failed to delete product image:', e.message)
+    );
+  }
+
+  return { id: deleted.id, name: deleted.name };
 }
 
 // ─────────────────────────── FIELD TOGGLES ────────────────────────────

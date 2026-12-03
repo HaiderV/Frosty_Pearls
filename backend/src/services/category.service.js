@@ -381,7 +381,7 @@ export async function updateCategory(id, fields, imageFile) {
   }
 }
 
-// ─────────────────────────── SOFT DELETE ──────────────────────────────
+// ─────────────────────────── HARD DELETE ──────────────────────────────
 
 export async function softDeleteCategory(id) {
   if (!isValidUUID(id)) throw createHttpError('Invalid category ID.', 400);
@@ -401,12 +401,20 @@ export async function softDeleteCategory(id) {
     await ensureNoDependencies(client, id);
 
     const { rows } = await client.query(
-      'UPDATE categories SET is_active = false, updated_at = NOW() WHERE id = $1 RETURNING id, name, is_active;',
+      'DELETE FROM categories WHERE id = $1 RETURNING id, name, cloudinary_public_id;',
       [id]
     );
 
     await client.query('COMMIT');
-    return rows[0];
+
+    const deleted = rows[0];
+    if (deleted.cloudinary_public_id) {
+      await deleteImage(deleted.cloudinary_public_id).catch((e) =>
+        console.error('[CLOUDINARY] Failed to delete category image:', e.message)
+      );
+    }
+
+    return { id: deleted.id, name: deleted.name };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

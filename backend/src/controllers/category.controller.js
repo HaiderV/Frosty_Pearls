@@ -95,7 +95,7 @@ export async function adminDeleteCategory(req, res) {
 
   res.status(200).json({
     success: true,
-    message: 'Category deactivated (soft deleted) successfully.',
+    message: 'Category deleted permanently.',
     data: result,
   });
 }

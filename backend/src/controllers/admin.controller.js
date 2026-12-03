@@ -1,5 +1,7 @@
 import {
   createAdminAccount,
+  deactivateMyAdminAccount,
+  deleteAdminAccount,
   listAdmins,
   updateAdminStatus,
 } from '../services/admin.service.js';
@@ -52,6 +54,31 @@ export async function setAdminStatus(req, res) {
     success: true,
     message: `Administrator account ${updated.is_active ? 'activated' : 'deactivated'} successfully.`,
     data: updated,
+  });
+}
+
+export async function deleteAdmin(req, res) {
+  const deleted = await deleteAdminAccount({
+    adminId: req.params.id,
+    actingAdminId: req.admin.id,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Administrator account deleted permanently.',
+    data: deleted,
+  });
+}
+
+export async function deactivateMyAccount(req, res) {
+  const deactivated = await deactivateMyAdminAccount({
+    actingAdminId: req.admin.id,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Your administrator account has been deactivated.',
+    data: deactivated,
   });
 }
 

@@ -197,16 +197,15 @@ export async function updateReview(id, fields) {
   return rows[0];
 }
 
-// ─────────────────────────── SOFT DELETE ──────────────────────────────
+// ─────────────────────────── DELETE ───────────────────────────────────
 
-export async function softDeleteReview(id) {
+export async function deleteReview(id) {
   if (!isValidUUID(id)) throw createHttpError('Invalid review ID.', 400);
 
   const { rows } = await query(
-    `UPDATE reviews
-     SET is_published = false, updated_at = NOW()
+    `DELETE FROM reviews
      WHERE id = $1
-     RETURNING id, customer_name, is_published;`,
+     RETURNING id, customer_name;`,
     [id]
   );
 
