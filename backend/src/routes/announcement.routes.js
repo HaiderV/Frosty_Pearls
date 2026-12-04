@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireActiveAdmin, requireAdmin } from '../middleware/auth.middleware.js';
 import { optionalImageUpload } from '../middleware/optionalUpload.middleware.js';
+import { publicApiLimiter } from '../middleware/rateLimiter.js';
 import {
   listPublicAnnouncements,
   getPublicAnnouncement,
@@ -23,8 +24,8 @@ router.patch('/:id', requireActiveAdminChain, optionalImageUpload, adminUpdateAn
 router.delete('/:id', requireActiveAdminChain, adminDeleteAnnouncement);
 
 // ─── PUBLIC routes ────────────────────────────────────────────────────
-router.get('/', listPublicAnnouncements);
-router.get('/:id', getPublicAnnouncement);
+router.get('/', publicApiLimiter, listPublicAnnouncements);
+router.get('/:id', publicApiLimiter, getPublicAnnouncement);
 
 export default router;
 

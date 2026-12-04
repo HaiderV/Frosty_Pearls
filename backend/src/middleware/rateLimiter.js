@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-export const apiLimiter = rateLimit({
+export const publicApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: env.isProduction ? 100 : 500,
   standardHeaders: true,

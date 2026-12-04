@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireActiveAdmin, requireAdmin } from '../middleware/auth.middleware.js';
+import { publicApiLimiter } from '../middleware/rateLimiter.js';
 import {
   fetchPublicSettings,
   fetchAdminSettings,
@@ -15,7 +16,7 @@ router.get('/admin', requireActiveAdminChain, fetchAdminSettings);
 router.patch('/admin', requireActiveAdminChain, adminUpdateSettings);
 
 // ─── PUBLIC route ─────────────────────────────────────────────────────
-router.get('/', fetchPublicSettings);
+router.get('/', publicApiLimiter, fetchPublicSettings);
 
 export default router;
 

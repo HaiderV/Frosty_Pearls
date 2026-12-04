@@ -5,7 +5,7 @@ import { toNodeHandler } from 'better-auth/node';
 import { env } from './config/env.js';
 import { auth } from './config/auth.js';
 import { requestLogger } from './middleware/requestLogger.js';
-import { apiLimiter, authSensitiveLimiter } from './middleware/rateLimiter.js';
+import { authSensitiveLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import healthRoutes from './routes/health.routes.js';
@@ -53,9 +53,6 @@ app.use('/api/auth', (req, _res, next) => {
 
 // Better Auth handler MUST be mounted before body parsers (express.json / urlencoded)
 app.all('/api/auth/*splat', toNodeHandler(auth));
-
-// General API rate limiting
-app.use('/api', apiLimiter);
 
 // Body parsers
 app.use(express.json({ limit: '1mb' }));

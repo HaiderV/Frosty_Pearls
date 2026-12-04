@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireActiveAdmin, requireAdmin } from '../middleware/auth.middleware.js';
 import { optionalImageUpload } from '../middleware/optionalUpload.middleware.js';
+import { publicApiLimiter } from '../middleware/rateLimiter.js';
 import {
   listPublicProducts,
   getPublicProduct,
@@ -27,8 +28,8 @@ router.patch('/:id/availability', requireActiveAdminChain, adminSetAvailability)
 router.patch('/:id/featured', requireActiveAdminChain, adminSetFeatured);
 
 // ─── PUBLIC routes ────────────────────────────────────────────────────
-router.get('/', listPublicProducts);
-router.get('/:identifier', getPublicProduct);
+router.get('/', publicApiLimiter, listPublicProducts);
+router.get('/:identifier', publicApiLimiter, getPublicProduct);
 
 export default router;
 

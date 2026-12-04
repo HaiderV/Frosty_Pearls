@@ -285,8 +285,8 @@ export async function updateProduct(id, fields, imageFile) {
 
     for (const col of updatable) {
       if (fields[col] !== undefined) {
-        params.push(col === 'tags' ? JSON.stringify(fields[col]) : fields[col]);
-        setClauses.push(`${col} = $${params.length}${col === 'tags' ? '::text[]' : ''}`);
+        params.push(fields[col]);
+        setClauses.push(`${col} = $${params.length}`);
       }
     }
 

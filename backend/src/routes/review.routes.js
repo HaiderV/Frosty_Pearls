@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireActiveAdmin, requireAdmin } from '../middleware/auth.middleware.js';
-import { publicReviewSubmissionLimiter } from '../middleware/rateLimiter.js';
+import { publicApiLimiter, publicReviewSubmissionLimiter } from '../middleware/rateLimiter.js';
 import {
   listPublicReviews,
   createPublicReview,
@@ -23,7 +23,7 @@ router.patch('/:id', requireActiveAdminChain, adminUpdateReview);
 router.delete('/:id', requireActiveAdminChain, adminDeleteReview);
 
 // ─── PUBLIC routes ────────────────────────────────────────────────────
-router.get('/', listPublicReviews);
+router.get('/', publicApiLimiter, listPublicReviews);
 router.post('/', publicReviewSubmissionLimiter, createPublicReview);
 
 export default router;

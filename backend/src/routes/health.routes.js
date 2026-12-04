@@ -4,12 +4,13 @@ import {
   getDbHealth,
   getCloudinaryHealth,
 } from '../controllers/health.controller.js';
+import { publicApiLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
-router.get('/', getHealth);
-router.get('/db', getDbHealth);
-router.get('/cloudinary', getCloudinaryHealth);
+router.get('/', publicApiLimiter, getHealth);
+router.get('/db', publicApiLimiter, getDbHealth);
+router.get('/cloudinary', publicApiLimiter, getCloudinaryHealth);
 
 export default router;
 
