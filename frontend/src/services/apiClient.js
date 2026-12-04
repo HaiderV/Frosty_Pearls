@@ -5,8 +5,114 @@ const rawBaseUrl =
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
+const PUBLIC_CACHE_PREFIX = 'fp:public-api-cache:v1:';
+const PUBLIC_CACHE_STALE_MAX_AGE_MS = 24 * 60 * 60_000;
+const PUBLIC_CACHE_TTL_MS = {
+  products: 5 * 60_000,
+  categories: 5 * 60_000,
+  announcements: 30_000,
+  gallery: 5 * 60_000,
+  reviews: 60_000,
+  settings: 5 * 60_000,
+};
+
+let cacheStorageWarningShown = false;
+
 let backendConnectionStatus = 'unknown';
 const connectionStatusListeners = new Set();
+
+function getPublicResource(path) {
+  const match = path.match(/^\/api\/([^/]+)(?:\/|$)/);
+  if (!match || !Object.prototype.hasOwnProperty.call(PUBLIC_CACHE_TTL_MS, match[1])) {
+    return null;
+  }
+  if (/(?:^|\/)admin(?:\/|$)/.test(path)) return null;
+  return match[1];
+}
+
+function warnCacheStorageUnavailable(error) {
+  if (cacheStorageWarningShown) return;
+  cacheStorageWarningShown = true;
+  console.warn('Public API cache is unavailable; continuing without cached responses.', error);
+}
+
+function readStoredPublicCache(key) {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+
+    let cached;
+    try {
+      cached = JSON.parse(raw);
+    } catch {
+      window.localStorage.removeItem(key);
+      return null;
+    }
+
+    const age = Date.now() - cached?.cachedAt;
+    if (!cached || typeof cached.cachedAt !== 'number' ||
+      !Object.prototype.hasOwnProperty.call(cached, 'data') ||
+      age < 0 || age >= PUBLIC_CACHE_STALE_MAX_AGE_MS) {
+      window.localStorage.removeItem(key);
+      return null;
+    }
+
+    return cached;
+  } catch (error) {
+    warnCacheStorageUnavailable(error);
+    return null;
+  }
+}
+
+function readPublicCache(key, resource) {
+  const cached = readStoredPublicCache(key);
+  if (!cached) return null;
+
+  if (Date.now() - cached.cachedAt >= PUBLIC_CACHE_TTL_MS[resource]) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (error) {
+      warnCacheStorageUnavailable(error);
+    }
+    return null;
+  }
+
+  return cached.data;
+}
+
+export function getPublicApiCache(endpoint, params = {}) {
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  if (getPublicResource(normalizedPath) === null) return null;
+
+  const key = `${PUBLIC_CACHE_PREFIX}${API_BASE_URL}${normalizedPath}${buildQueryString(params)}`;
+  return readStoredPublicCache(key)?.data ?? null;
+}
+
+function writePublicCache(key, data) {
+  if (typeof window === 'undefined') return;
+
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ cachedAt: Date.now(), data }));
+  } catch (error) {
+    warnCacheStorageUnavailable(error);
+  }
+}
+
+function invalidatePublicCache(resource) {
+  if (typeof window === 'undefined') return;
+
+  const keyPrefix = `${PUBLIC_CACHE_PREFIX}${API_BASE_URL}/api/${resource}`;
+  try {
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(keyPrefix)) window.localStorage.removeItem(key);
+    }
+  } catch (error) {
+    warnCacheStorageUnavailable(error);
+  }
+}
 
 function updateBackendConnectionStatus(status) {
   if (backendConnectionStatus === status) return;
@@ -97,6 +203,17 @@ export async function apiRequest(endpoint, options = {}) {
 
   const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${normalizedPath}${buildQueryString(params)}`;
+  const publicResource = getPublicResource(normalizedPath);
+  const isPublicCacheableGet =
+    String(method).toUpperCase() === 'GET' &&
+    publicResource !== null &&
+    credentials === 'include';
+  const publicCacheKey = isPublicCacheableGet ? `${PUBLIC_CACHE_PREFIX}${url}` : null;
+
+  if (publicCacheKey && !signal?.aborted) {
+    const cachedData = readPublicCache(publicCacheKey, publicResource);
+    if (cachedData !== null) return cachedData;
+  }
 
   const requestHeaders = { ...headers };
   let requestBody = body;
@@ -142,6 +259,12 @@ export async function apiRequest(endpoint, options = {}) {
       data?.error ||
       `Request failed with status ${response.status}`;
     throw new ApiError(message, response.status, data);
+  }
+
+  if (publicCacheKey) {
+    writePublicCache(publicCacheKey, data);
+  } else if (String(method).toUpperCase() !== 'GET' && publicResource !== null) {
+    invalidatePublicCache(publicResource);
   }
 
   return data;

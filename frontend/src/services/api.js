@@ -1,4 +1,4 @@
-import { apiClient, toFormData } from './apiClient';
+import { apiClient, getPublicApiCache, toFormData } from './apiClient';
 
 /**
  * Health check endpoints
@@ -59,6 +59,8 @@ export const productsApi = {
   // Public
   list: (params, options) =>
     apiClient.get('/api/products', { ...options, params }),
+
+  getCachedList: (params) => getPublicApiCache('/api/products', params),
 
   getByIdentifier: (identifier, options) =>
     apiClient.get(`/api/products/${encodeURIComponent(identifier)}`, options),

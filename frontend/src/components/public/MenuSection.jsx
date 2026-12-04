@@ -5,6 +5,7 @@ import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /** Card background tints, cycled so neighbouring cards read as a set. */
 const TILE_TINTS = ['bg-honey', 'bg-blush', 'bg-frost-soft', 'bg-cream-deep'];
+const MAX_MENU_HIGHLIGHTS = 12;
 
 const STATIC_MENU_PRODUCTS = [
   {
@@ -106,6 +107,12 @@ function extractList(response) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.data)) return payload.data;
   return [];
+}
+
+function getMenuHighlights(response) {
+  const list = extractList(response);
+  const featured = list.filter((product) => product?.is_featured);
+  return (featured.length ? featured : list).slice(0, MAX_MENU_HIGHLIGHTS);
 }
 
 /** Only absolute http(s) URLs or root-relative paths are trusted as artwork. */
@@ -279,9 +286,12 @@ function ProductCard({ product, index, showView = true }) {
 }
 
 export default function MenuSection({ className = '' }) {
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [products, setProducts] = useState(() =>
+    getMenuHighlights(productsApi.getCachedList({ page: 1, limit: 100, available: true }))
+  );
+  const [isLoading, setIsLoading] = useState(() => products.length === 0);
   const [canScroll, setCanScroll] = useState(false);
+  const hasCachedProducts = useRef(products.length > 0);
   const trackRef = useRef(null);
   const settleTimerRef = useRef(null);
   const headingId = useId();
@@ -307,10 +317,7 @@ export default function MenuSection({ className = '' }) {
         const response = await productsApi.list({ page: 1, limit: 100, available: true });
         if (cancelled) return;
 
-        const list = extractList(response);
-        const featured = list.filter((product) => product?.is_featured);
-        // Featured first when there are any; otherwise the full available list.
-        const availableProducts = featured.length ? featured : list;
+        const availableProducts = getMenuHighlights(response);
         lastRequestFailed = false;
 
         if (availableProducts.length) {
@@ -329,7 +336,7 @@ export default function MenuSection({ className = '' }) {
           console.error('Unable to load the menu highlights', error);
           lastRequestFailed = true;
         }
-        setProducts(STATIC_MENU_PRODUCTS);
+        if (!hasCachedProducts.current) setProducts(STATIC_MENU_PRODUCTS);
         scheduleRetry();
       } finally {
         requestPending = false;
@@ -479,6 +486,11 @@ export default function MenuSection({ className = '' }) {
             aria-hidden="true"
             className="mx-auto mt-4 block h-1 w-16 rounded-full bg-honey"
           />
+          {isLoading && (
+            <p role="status" className="mt-4 text-sm text-ink-soft">
+              Loading menu items...
+            </p>
+          )}
         </div>
 
         <div
