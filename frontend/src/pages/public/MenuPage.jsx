@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { categoriesApi, productsApi } from '../../services/api';
+import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /* Palette */
 const BERRY = '#D9468F';
@@ -694,7 +695,7 @@ function ProductCard({ product, onOpen }) {
 
         {image && !failed && (
           <img
-            src={image}
+            src={getOptimizedCloudinaryImageUrl(image, 700)}
             alt={name}
             loading="lazy"
             decoding="async"

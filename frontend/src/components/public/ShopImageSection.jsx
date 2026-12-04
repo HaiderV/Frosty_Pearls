@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import shopPhoto from '../../assets/shop.png';
-import shop_1 from '../../assets/shop_1.png';
-import shop_2 from '../../assets/shop_2.png';
-import shop_3 from '../../assets/shop_3.png';
+import shopPhoto from '../../assets/shop.jpg';
+import shop_1 from '../../assets/shop_1.jpg';
+import shop_2 from '../../assets/shop_2.jpg';
+import shop_3 from '../../assets/shop_3.jpg';
 
 /**
  * Supply the four shop photographs here, or pass `photos` when rendering.
@@ -163,6 +163,7 @@ export default function ShopImageSection({ photos = SHOP_PHOTOS, className = '' 
                         src={photo.src}
                         alt={photo.alt || photo.caption || ''}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     ) : (

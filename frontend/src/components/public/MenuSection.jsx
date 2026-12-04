@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { productsApi } from '../../services/api';
+import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /** Card background tints, cycled so neighbouring cards read as a set. */
 const TILE_TINTS = ['bg-honey', 'bg-blush', 'bg-frost-soft', 'bg-cream-deep'];
@@ -206,9 +207,10 @@ function ProductCard({ product, index, showView = true }) {
 
         {image ? (
           <img
-            src={image}
+            src={getOptimizedCloudinaryImageUrl(image, 640)}
             alt={name}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (

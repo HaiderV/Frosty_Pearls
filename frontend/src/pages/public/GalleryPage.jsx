@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { galleryApi } from '../../services/api';
+import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /* Palette */
 const BERRY = '#D9468F';
@@ -313,9 +314,10 @@ function GalleryTile({ image, index, onOpen }) {
 
       {url && !failed && (
         <img
-          src={url}
+          src={getOptimizedCloudinaryImageUrl(url, 900)}
           alt={title || 'Frosty Pearl\u2019s gallery photo'}
           loading={index < 4 ? 'eager' : 'lazy'}
+          decoding="async"
           onError={() => setFailed(true)}
           className="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
         />
@@ -393,8 +395,9 @@ function Lightbox({ image, position, total, closeRef, onClose, onPrev, onNext })
         <div className="relative max-h-full">
           {url && !failed ? (
             <img
-              src={url}
+              src={getOptimizedCloudinaryImageUrl(url, 1800)}
               alt={title || 'Frosty Pearl\u2019s gallery photo'}
+              decoding="async"
               onError={() => setFailed(true)}
               className="max-h-[74vh] w-auto max-w-full rounded-lg object-contain sm:max-h-[78vh]"
             />

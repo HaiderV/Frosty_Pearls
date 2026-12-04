@@ -28,19 +28,7 @@ export default function AnnouncementBar() {
       className="border-b border-honey-deep/30 bg-honey text-ink"
     >
       <div className="mx-auto flex min-h-[34px] max-w-7xl items-center justify-center gap-2 px-4 py-1 sm:px-6 lg:px-8">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-berry"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m12 3 1.8 5.5L19 10.5l-5.2 2L12 18l-1.8-5.5-5.2-2 5.2-2L12 3Z" />
-          <path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z" />
-        </svg>
+        
         <div className="flex min-w-0 min-h-10 items-center overflow-hidden sm:min-h-5">
           <p
             key={messageIndex}

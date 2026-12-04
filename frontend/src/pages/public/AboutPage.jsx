@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import shop_5 from '../../assets/shop_5.png';
-import shop_4 from '../../assets/shop_4.png';
-import shop_2 from '../../assets/shop_2.png';
-import shop_6 from '../../assets/shop_6.png';
-import shop from '../../assets/shop.png';
-import shop_1 from '../../assets/shop_1.png';
-import shop_7 from '../../assets/shop_7.png';
-import shop_3 from '../../assets/shop_3.png';
+import shop_5 from '../../assets/shop_5.jpg';
+import shop_4 from '../../assets/shop_4.jpg';
+import shop_2 from '../../assets/shop_2.jpg';
+import shop_6 from '../../assets/shop_6.jpg';
+import shop from '../../assets/shop.jpg';
+import shop_1 from '../../assets/shop_1.jpg';
+import shop_7 from '../../assets/shop_7.jpg';
+import shop_3 from '../../assets/shop_3.jpg';
 
 
 /* Palette */
@@ -91,6 +91,8 @@ function Photo({ src, alt, className = '', imgClassName = '', sizes = '100vw', p
           alt={alt}
           sizes={sizes}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
           onError={() => setFailed(true)}
           className={`relative h-full w-full object-cover ${imgClassName}`}
         />

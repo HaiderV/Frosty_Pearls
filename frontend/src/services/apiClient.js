@@ -5,6 +5,24 @@ const rawBaseUrl =
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
+let backendConnectionStatus = 'unknown';
+const connectionStatusListeners = new Set();
+
+function updateBackendConnectionStatus(status) {
+  if (backendConnectionStatus === status) return;
+  backendConnectionStatus = status;
+  connectionStatusListeners.forEach((listener) => listener());
+}
+
+export function getBackendConnectionStatus() {
+  return backendConnectionStatus;
+}
+
+export function subscribeToBackendConnectionStatus(listener) {
+  connectionStatusListeners.add(listener);
+  return () => connectionStatusListeners.delete(listener);
+}
+
 /**
  * Structured error thrown for failed API requests.
  */
@@ -103,11 +121,17 @@ export async function apiRequest(endpoint, options = {}) {
     });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;
+    updateBackendConnectionStatus('unavailable');
     throw new ApiError('Network error. Unable to reach the server.', 0, null);
   }
 
   let data = null;
   const contentType = response.headers.get('content-type') || '';
+  const isGatewayFailure =
+    [502, 504].includes(response.status) ||
+    (response.status === 503 && !contentType.includes('application/json'));
+  updateBackendConnectionStatus(isGatewayFailure ? 'unavailable' : 'available');
+
   if (response.status !== 204 && contentType.includes('application/json')) {
     data = await response.json().catch(() => null);
   }

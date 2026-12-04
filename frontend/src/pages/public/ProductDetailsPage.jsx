@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { productsApi } from '../../services/api';
+import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /* Palette */
 const BERRY = '#D9468F';
@@ -387,8 +388,9 @@ export default function ProductDetailsPage() {
               {currentImage && !imageFailed && (
                 <img
                   key={currentImage}
-                  src={currentImage}
+                  src={getOptimizedCloudinaryImageUrl(currentImage, 1200)}
                   alt={text(product?.name)}
+                  decoding="async"
                   onError={() => setImageFailed(true)}
                   className="relative h-full w-full object-cover"
                 />
@@ -422,7 +424,13 @@ export default function ProductDetailsPage() {
                         backgroundColor: '#F6F1E4',
                       }}
                     >
-                      <img src={image} alt="" className="h-full w-full object-cover" />
+                      <img
+                        src={getOptimizedCloudinaryImageUrl(image, 240)}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
                     </button>
                   </li>
                 ))}
@@ -585,7 +593,7 @@ function RelatedCard({ product }) {
 
         {image && !failed && (
           <img
-            src={image}
+            src={getOptimizedCloudinaryImageUrl(image, 600)}
             alt={name}
             loading="lazy"
             decoding="async"

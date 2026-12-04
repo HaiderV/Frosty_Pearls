@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import shopPhoto from '../../assets/shop.png';
+import shopPhoto from '../../assets/shop.jpg';
 
 /**
  * Supply the shop photograph here, or pass `imageSrc` when rendering.
@@ -151,6 +151,7 @@ export default function StorySection({
                   src={imageSrc}
                   alt={imageAlt}
                   loading="lazy"
+                  decoding="async"
                   className="block h-full w-full object-cover"
                 />
               ) : (

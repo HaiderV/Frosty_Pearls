@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import falooda from '../../assets/Falooda.png';
 import brownieReal from '../../assets/brownieReal.png';
@@ -23,6 +23,7 @@ const COCOA_MUTED = '#7a4a33';
    readable on it. Scoped to the hero; the global theme is untouched. */
 const MINT = '#74d7c1';
 const BERRY_DEEP = '#8f2543';
+const HeroSlideContext = createContext(false);
 
 /**
  * Hero-only styles. Kept inside the component so no other page inherits them,
@@ -119,11 +120,19 @@ function El({ i, className = '', children }) {
 
 /** Decorative cutout: static wrapper, optional rotation, optional float. */
 function Deco({ i, className = '', rotate = '', float = 'fp-float', size, src, extraClass = '' }) {
+  const shouldLoadImage = useContext(HeroSlideContext);
+
   return (
     <El i={i} className={`absolute ${className}`}>
       <div className={rotate}>
         <div className={float}>
-          <img src={src} alt="" className={`${size} w-auto opacity-90 ${extraClass}`} />
+          <img
+            src={shouldLoadImage ? src : undefined}
+            alt=""
+            loading={shouldLoadImage ? 'eager' : 'lazy'}
+            decoding="async"
+            className={`${size} w-auto opacity-90 ${extraClass}`}
+          />
         </div>
       </div>
     </El>
@@ -181,6 +190,8 @@ function PopsicleSticker({ className = '' }) {
 }
 
 function FaloodaSlide() {
+  const shouldLoadImage = useContext(HeroSlideContext);
+
   return (
     <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       {/* Soft glow behind the product, so the cutout sits on light instead of flat yellow. */}
@@ -291,8 +302,13 @@ function FaloodaSlide() {
 
         <El i={5} className="relative z-10 flex w-full justify-center">
           <img
-            src={falooda}
+            src={shouldLoadImage ? falooda : undefined}
             alt="Falooda served in a tall glass"
+            width="393"
+            height="635"
+            loading={shouldLoadImage ? 'eager' : 'lazy'}
+            fetchPriority={shouldLoadImage ? 'high' : 'low'}
+            decoding="async"
             className="h-auto w-[68%] max-w-[300px] object-contain sm:h-[360px] sm:w-auto sm:max-w-full lg:h-[460px]"
           />
         </El>
@@ -302,6 +318,8 @@ function FaloodaSlide() {
 }
 
 function BrownieSlide() {
+  const shouldLoadImage = useContext(HeroSlideContext);
+
   return (
     <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       <div className="relative z-20 text-center">
@@ -403,8 +421,13 @@ function BrownieSlide() {
 
         <El i={5} className="relative z-10 inline-flex justify-center">
           <img
-            src={brownieReal}
+            src={shouldLoadImage ? brownieReal : undefined}
             alt="Brownie served with vanilla cream"
+            width="1078"
+            height="976"
+            loading={shouldLoadImage ? 'eager' : 'lazy'}
+            fetchPriority={shouldLoadImage ? 'high' : 'low'}
+            decoding="async"
             className="relative h-auto w-[62vw] max-w-[290px] object-contain sm:h-[340px] sm:w-auto sm:max-w-full lg:h-[430px]"
           />
         </El>
@@ -414,6 +437,8 @@ function BrownieSlide() {
 }
 
 function ScoopSlide() {
+  const shouldLoadImage = useContext(HeroSlideContext);
+
   return (
     <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       {/* Soft light pools at the top edge, echoing the reference's blurred blobs. */}
@@ -529,8 +554,13 @@ function ScoopSlide() {
 
         <El i={5} className="relative z-10 flex w-full justify-center">
           <img
-            src={scoop}
+            src={shouldLoadImage ? scoop : undefined}
             alt="Three scoops of ice cream with almonds and caramel drizzle"
+            width="942"
+            height="1136"
+            loading={shouldLoadImage ? 'eager' : 'lazy'}
+            fetchPriority={shouldLoadImage ? 'high' : 'low'}
+            decoding="async"
             className="h-auto w-[64vw] max-w-[300px] object-contain sm:h-[350px] sm:w-auto sm:max-w-full lg:h-[440px]"
           />
         </El>
@@ -623,7 +653,9 @@ export default function HeroSection() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${SLIDES.length}: ${slide.label}`}
             >
-              {slide.node}
+              <HeroSlideContext.Provider value={i === index || i === leaving}>
+                {slide.node}
+              </HeroSlideContext.Provider>
             </div>
           );
         })}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import shopPhoto from '../../assets/shop_4.png';
+import shopPhoto from '../../assets/shop_4.jpg';
 
 /* -------------------------------------------------------------------------
    Contact configuration
@@ -257,6 +257,7 @@ export default function BulkOrderSection({ className = '' }) {
                   src={shopPhoto}
                   alt="Frosty Pearl's shop, ready to welcome you"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>

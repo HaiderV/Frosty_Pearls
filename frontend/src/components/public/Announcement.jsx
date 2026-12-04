@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { announcementsApi } from '../../services/api';
+import { getOptimizedCloudinaryImageUrl } from '../../utils/cloudinaryImageUrl';
 
 /** How often the public list is re-fetched, so newly eligible items appear. */
 const REFRESH_MS = 60_000;
@@ -326,9 +327,10 @@ export default function Announcement({ className = '' }) {
               <div className="overflow-hidden rounded-[1rem] bg-cream-deep sm:rounded-[1.25rem]">
                 {imageUrl ? (
                   <img
-                    src={imageUrl}
+                    src={getOptimizedCloudinaryImageUrl(imageUrl, 1200)}
                     alt={imageAlt}
                     loading="lazy"
+                    decoding="async"
                     className="mx-auto block h-auto max-h-[300px] w-full object-contain sm:max-h-[380px] lg:max-h-[440px]"
                   />
                 ) : (
