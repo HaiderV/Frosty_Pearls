@@ -6,11 +6,11 @@ import shopPhoto from '../../assets/shop_4.jpg';
    Replace these with the shared business contact config if the project
    exposes one — they are kept together so there is a single place to edit.
    ------------------------------------------------------------------------- */
-const WHATSAPP_NUMBER = '8971515209'; // testing number
+const WHATSAPP_NUMBER = '7259831351';
 const WHATSAPP_COUNTRY_CODE = '91'; // India
 const BUSINESS_EMAIL = 'fp.treats@gmail.com';
-const BUSINESS_PHONE_TEL = '+918971515209';
-const BUSINESS_PHONE_DISPLAY = '8971515209';
+const BUSINESS_PHONE_TEL = '+917259831351';
+const BUSINESS_PHONE_DISPLAY = '72598 31351';
 
 /* Palette — white and green, bridging the cream reviews band and teal footer. */
 const GREEN_DEEP = '#0B5C47';
@@ -53,7 +53,7 @@ const SECTION_STYLES = `
 }
 `;
 
-/** "8971515209" + country code → "918971515209" */
+/** Local 10-digit number + country code → international WhatsApp number. */
 function toInternational(number, countryCode) {
   const digits = String(number).replace(/\D/g, '');
   if (!digits) return '';

@@ -39,6 +39,9 @@ export const auth = betterAuth({
   },
   advanced: {
     useSecureCookies: env.isProduction,
+    ipAddress: {
+      ipAddressHeaders: ['x-fp-client-ip'],
+    },
     defaultCookieAttributes: {
       httpOnly: true,
       sameSite: env.isProduction ? 'none' : 'lax',

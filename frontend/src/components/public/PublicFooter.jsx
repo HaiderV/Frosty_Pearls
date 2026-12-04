@@ -155,7 +155,7 @@ export default function PublicFooter() {
                   >
                     <path d="M7.2 3.8h2.5l1.2 4.1-1.8 1.6a15 15 0 0 0 5.4 5.4l1.6-1.8 4.1 1.2v2.5a2 2 0 0 1-2.2 2A16.3 16.3 0 0 1 5.2 6a2 2 0 0 1 2-2.2Z" />
                   </svg>
-                  <span>072598 31351</span>
+                  <span>72598 31351</span>
                 </a>
             </div>
           </section>

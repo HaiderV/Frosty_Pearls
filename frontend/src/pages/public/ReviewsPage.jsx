@@ -167,9 +167,13 @@ export default function ReviewsPage({ submitReview }) {
 
   const submit = useMemo(() => {
     if (typeof submitReview === 'function') return submitReview;
-    if (typeof reviewsApi?.create === 'function') return reviewsApi.create;
+    if (typeof reviewsApi?.submit === 'function') return reviewsApi.submit;
     return null;
   }, [submitReview]);
+
+  const handleReviewSubmitted = useCallback(() => {
+    setReloadKey((key) => key + 1);
+  }, []);
 
   return (
     <div className="w-full bg-white">
@@ -354,7 +358,7 @@ export default function ReviewsPage({ submitReview }) {
             className="scroll-mt-24 rounded-2xl border bg-white p-5 shadow-[0_18px_44px_-38px_rgba(42,30,28,0.7)] sm:p-7"
             style={{ borderColor: HAIRLINE }}
           >
-            <ReviewForm submit={submit} />
+            <ReviewForm submit={submit} onSubmitted={handleReviewSubmitted} />
           </section>
         </div>
 
@@ -484,7 +488,7 @@ function ReviewCard({ review }) {
 
 /* -------------------------------------------------------------------- form */
 
-function ReviewForm({ submit }) {
+function ReviewForm({ submit, onSubmitted }) {
   const [name, setName] = useState('');
   const [rating, setRating] = useState(0);
   const [hovered, setHovered] = useState(0);
@@ -526,6 +530,7 @@ function ReviewForm({ submit }) {
     setIsSubmitting(true);
     try {
       await submit({ customer_name: name.trim(), rating, review_text: message.trim() });
+      onSubmitted?.();
       setIsDone(true);
       setName('');
       setRating(0);

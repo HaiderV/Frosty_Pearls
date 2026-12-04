@@ -46,6 +46,11 @@ app.use('/api/auth/forget-password', authSensitiveLimiter);
 app.use('/api/auth/reset-password', authSensitiveLimiter);
 app.use('/api/auth-ext/forgot-password', authSensitiveLimiter);
 
+app.use('/api/auth', (req, _res, next) => {
+  req.headers['x-fp-client-ip'] = req.ip;
+  next();
+});
+
 // Better Auth handler MUST be mounted before body parsers (express.json / urlencoded)
 app.all('/api/auth/*splat', toNodeHandler(auth));
 

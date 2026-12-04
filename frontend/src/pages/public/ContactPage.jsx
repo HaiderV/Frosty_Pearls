@@ -7,12 +7,12 @@ import { Link } from 'react-router-dom';
    ------------------------------------------------------------------------- */
 const BUSINESS = {
   name: "Frosty Pearl's",
-  phoneDisplay: '072598 31351',
+  phoneDisplay: '72598 31351',
   phoneTel: '+917259831351',
   email: 'fp.treats@gmail.com',
   address:
     'Frosty Pearl’s, 7th Cross Rd, Bohra Layout, Gottigere, Bengaluru, Karnataka 560083',
-  whatsapp: '918971515209',
+  whatsapp: '917259831351',
 };
 
 const MAP_QUERY = encodeURIComponent(BUSINESS.address);
