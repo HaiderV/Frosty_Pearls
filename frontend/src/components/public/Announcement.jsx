@@ -144,7 +144,7 @@ function AnnouncementArt() {
   return (
     <div
       aria-hidden="true"
-      className="relative h-full min-h-[220px] w-full overflow-hidden bg-cream-deep sm:min-h-[320px]"
+      className="relative h-full min-h-[160px] w-full overflow-hidden bg-cream-deep sm:min-h-[320px]"
     >
       <div className="absolute -right-10 -top-12 h-44 w-44 rounded-full bg-honey sm:h-52 sm:w-52" />
       <div className="absolute -bottom-14 -left-12 h-40 w-40 rounded-full bg-blush sm:h-48 sm:w-48" />
@@ -239,7 +239,7 @@ export default function Announcement({ className = '' }) {
 
   return (
     <section
-      className={`w-full py-8 sm:py-12 lg:py-16 ${className}`.trim()}
+      className={`w-full py-6 sm:py-12 lg:py-16 ${className}`.trim()}
       aria-labelledby={title ? headingId : undefined}
       aria-label={title ? undefined : 'Announcement'}
     >
@@ -254,7 +254,7 @@ export default function Announcement({ className = '' }) {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-honey/60 to-transparent" />
         </div>
 
-        <div className="relative grid gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-center md:gap-10 lg:gap-14 lg:p-12">
+        <div className="relative grid gap-6 p-5 sm:gap-8 sm:p-8 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-center md:gap-10 lg:gap-14 lg:p-12">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-honey">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-honey" />
@@ -323,7 +323,7 @@ export default function Announcement({ className = '' }) {
               className="fp-ann-float absolute -bottom-8 -left-6 h-32 w-32 rounded-full border-[6px] border-honey/70 sm:-bottom-10 sm:-left-8 sm:h-44 sm:w-44"
             />
 
-            <figure className="relative m-0 rounded-[1.5rem] border border-white/25 bg-cream p-2.5 shadow-[0_28px_60px_-30px_rgba(0,0,0,0.7)] sm:rounded-[1.75rem] sm:p-3">
+            <figure className="relative m-0 rounded-[1.5rem] border border-white/25 bg-cream p-2 shadow-[0_28px_60px_-30px_rgba(0,0,0,0.7)] sm:rounded-[1.75rem] sm:p-3">
               <div className="overflow-hidden rounded-[1rem] bg-cream-deep sm:rounded-[1.25rem]">
                 {imageUrl ? (
                   <img
@@ -331,7 +331,7 @@ export default function Announcement({ className = '' }) {
                     alt={imageAlt}
                     loading="lazy"
                     decoding="async"
-                    className="mx-auto block h-auto max-h-[300px] w-full object-contain sm:max-h-[380px] lg:max-h-[440px]"
+                    className="mx-auto block h-auto max-h-[180px] w-full object-contain sm:max-h-[380px] lg:max-h-[440px]"
                   />
                 ) : (
                   <AnnouncementArt />
