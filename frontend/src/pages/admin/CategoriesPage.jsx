@@ -15,6 +15,7 @@ import {
     StatusPill,
     inputClass,
     labelClass,
+    selectClass,
     textareaClass,
 } from '../../components/common/PageState';
 
@@ -282,13 +283,15 @@ export default function CategoriesPage() {
                         setPage(1);
                     }}
                     aria-label="Filter by status"
-                    className={`${inputClass} sm:w-44`}
+                    className={`${selectClass} sm:w-44`}
                 >
                     <option value="all">All statuses</option>
                     <option value="active">Active only</option>
                     <option value="inactive">Inactive only</option>
                 </select>
             </div>
+
+            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
 
             {error ? <ErrorBanner message={error} onRetry={loadCategories} /> : null}
 
@@ -384,8 +387,6 @@ export default function CategoriesPage() {
                 </ul>
             )}
 
-            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
-
             <Modal
                 open={formOpen}
                 onClose={() => setFormOpen(false)}
@@ -450,7 +451,7 @@ export default function CategoriesPage() {
                                     parent_category_id: event.target.value,
                                 }))
                             }
-                            className={inputClass}
+                            className={selectClass}
                         >
                             <option value="">No parent (top level)</option>
                             {parentOptions.map((option) => (

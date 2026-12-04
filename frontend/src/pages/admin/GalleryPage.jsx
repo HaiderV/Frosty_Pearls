@@ -15,6 +15,7 @@ import {
     StatusPill,
     inputClass,
     labelClass,
+    selectClass,
     textareaClass,
 } from '../../components/common/PageState';
 
@@ -212,13 +213,15 @@ export default function GalleryPage() {
                         setPage(1);
                     }}
                     aria-label="Filter by status"
-                    className={`${inputClass} sm:w-44`}
+                    className={`${selectClass} sm:w-44`}
                 >
                     <option value="all">All images</option>
                     <option value="active">Active only</option>
                     <option value="inactive">Hidden only</option>
                 </select>
             </div>
+
+            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
 
             {error ? <ErrorBanner message={error} onRetry={loadImages} /> : null}
 
@@ -296,8 +299,6 @@ export default function GalleryPage() {
                     ))}
                 </div>
             )}
-
-            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
 
             <Modal
                 open={formOpen}

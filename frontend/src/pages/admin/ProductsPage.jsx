@@ -15,6 +15,7 @@ import {
     StatusPill,
     inputClass,
     labelClass,
+    selectClass,
     textareaClass,
 } from '../../components/common/PageState';
 
@@ -321,7 +322,7 @@ export default function ProductsPage() {
                         setPage(1);
                     }}
                     aria-label="Filter by category"
-                    className={inputClass}
+                    className={selectClass}
                 >
                     <option value="">All categories</option>
                     {categories.map((category) => (
@@ -338,7 +339,7 @@ export default function ProductsPage() {
                         setPage(1);
                     }}
                     aria-label="Filter by status"
-                    className={inputClass}
+                    className={selectClass}
                 >
                     <option value="all">All statuses</option>
                     <option value="active">Active only</option>
@@ -352,7 +353,7 @@ export default function ProductsPage() {
                         setPage(1);
                     }}
                     aria-label="Filter by availability"
-                    className={inputClass}
+                    className={selectClass}
                 >
                     <option value="all">All availability</option>
                     <option value="available">Available only</option>
@@ -533,7 +534,7 @@ export default function ProductsPage() {
                                     setFieldErrors((prev) => ({ ...prev, category_id: '' }));
                                 }
                             }}
-                            className={inputClass}
+                            className={selectClass}
                         >
                             <option value="">Choose a category…</option>
                             {activeCategories.map((category) => (

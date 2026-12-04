@@ -15,6 +15,7 @@ import {
     SkeletonList,
     StatusPill,
     inputClass,
+    selectClass,
 } from '../../components/common/PageState';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -359,7 +360,7 @@ export default function AdminAccountsPage() {
                     value={status}
                     onChange={(event) => setStatus(event.target.value)}
                     aria-label="Filter by status"
-                    className={`${inputClass} sm:w-44`}
+                    className={`${selectClass} sm:w-44`}
                 >
                     <option value="all">All accounts</option>
                     <option value="active">Active only</option>

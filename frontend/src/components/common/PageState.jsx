@@ -1,6 +1,8 @@
 export const inputClass =
     'h-11 w-full rounded-xl border border-line-strong bg-white px-3 text-[13.5px] font-medium text-ink outline-none transition placeholder:font-normal placeholder:text-ink-faint focus:border-honey-deep focus:ring-4 focus:ring-honey/30';
 
+export const selectClass = `${inputClass} pr-10 admin-select`;
+
 export const textareaClass =
     'min-h-[96px] w-full rounded-xl border border-line-strong bg-white px-3 py-2.5 text-[13.5px] font-medium text-ink outline-none transition placeholder:font-normal placeholder:text-ink-faint focus:border-honey-deep focus:ring-4 focus:ring-honey/30';
 

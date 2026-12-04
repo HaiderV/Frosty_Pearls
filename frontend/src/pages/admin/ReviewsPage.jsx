@@ -11,6 +11,7 @@ import {
     SkeletonList,
     StatusPill,
     inputClass,
+    selectClass,
 } from '../../components/common/PageState';
 
 const LIMIT = 10;
@@ -444,7 +445,7 @@ export default function ReviewsPage() {
                             setPage(1);
                         }}
                         aria-label="Filter by visibility"
-                        className={inputClass}
+                        className={selectClass}
                     >
                         <option value="all">All reviews</option>
                         <option value="published">Published</option>
@@ -458,7 +459,7 @@ export default function ReviewsPage() {
                             setPage(1);
                         }}
                         aria-label="Filter by rating"
-                        className={inputClass}
+                        className={selectClass}
                     >
                         <option value="all">All ratings</option>
                         <option value="5">5 stars</option>
@@ -475,7 +476,7 @@ export default function ReviewsPage() {
                             setPage(1);
                         }}
                         aria-label="Filter by source"
-                        className={inputClass}
+                        className={selectClass}
                     >
                         <option value="all">All sources</option>
                         <option value="google">Google</option>
@@ -486,13 +487,15 @@ export default function ReviewsPage() {
                         value={sort}
                         onChange={(event) => setSort(event.target.value)}
                         aria-label="Sort reviews"
-                        className={inputClass}
+                        className={selectClass}
                     >
                         <option value="newest">Newest first</option>
                         <option value="oldest">Oldest first</option>
                     </select>
                 </div>
             </div>
+
+            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
 
             {error ? <ErrorBanner message={error} onRetry={loadReviews} /> : null}
 
@@ -611,8 +614,6 @@ export default function ReviewsPage() {
                     })}
                 </ul>
             )}
-
-            <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
 
             <ConfirmDialog
                 open={Boolean(pending)}

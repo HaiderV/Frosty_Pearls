@@ -79,11 +79,11 @@ export const productsApi = {
   remove: (id, options) =>
     apiClient.delete(`/api/products/${id}`, options),
 
-  setAvailability: (id, is_available, options) =>
-    apiClient.patch(`/api/products/${id}/availability`, { is_available }, options),
+  setAvailability: (id, isAvailable, options) =>
+    apiClient.patch(`/api/products/${id}/availability`, { isAvailable }, options),
 
-  setFeatured: (id, is_featured, options) =>
-    apiClient.patch(`/api/products/${id}/featured`, { is_featured }, options),
+  setFeatured: (id, isFeatured, options) =>
+    apiClient.patch(`/api/products/${id}/featured`, { isFeatured }, options),
 };
 
 /**
