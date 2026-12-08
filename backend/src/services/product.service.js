@@ -1,5 +1,5 @@
 import { query, pool } from '../config/db.js';
-import { uploadImage, deleteImage } from './cloudinary.service.js';
+import { uploadImage, deleteImage } from './s3.service.js';
 import { generateSlug, isValidUUID } from '../utils/product.validation.js';
 
 function createHttpError(message, statusCode) {
@@ -249,7 +249,7 @@ export async function createProduct(fields, imageFile) {
     // If DB insert failed but we already uploaded an image, clean it up
     if (cloudinaryPublicId) {
       await deleteImage(cloudinaryPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to clean up image after failed insert:', e.message)
+        console.error('[S3] Failed to clean up image after failed insert:', e.message)
       );
     }
     throw err;
@@ -337,7 +337,7 @@ export async function updateProduct(id, fields, imageFile) {
     const oldPublicId = existing.cloudinary_public_id;
     if (imageFile && oldPublicId) {
       await deleteImage(oldPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to delete old product image:', e.message)
+        console.error('[S3] Failed to delete old product image:', e.message)
       );
     }
 
@@ -347,7 +347,7 @@ export async function updateProduct(id, fields, imageFile) {
     // DB failed — clean up the new image we just uploaded
     if (newPublicId) {
       await deleteImage(newPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to clean up new image after failed update:', e.message)
+        console.error('[S3] Failed to clean up new image after failed update:', e.message)
       );
     }
     throw err;
@@ -371,7 +371,7 @@ export async function softDeleteProduct(id) {
   const deleted = rows[0];
   if (deleted.cloudinary_public_id) {
     await deleteImage(deleted.cloudinary_public_id).catch((e) =>
-      console.error('[CLOUDINARY] Failed to delete product image:', e.message)
+      console.error('[S3] Failed to delete product image:', e.message)
     );
   }
 

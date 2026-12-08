@@ -55,9 +55,9 @@ const emailProviderVars =
 if (isProduction) {
   const prodRequired = [
     ...emailProviderVars,
-    'CLOUDINARY_CLOUD_NAME',
-    'CLOUDINARY_API_KEY',
-    'CLOUDINARY_API_SECRET',
+    'AWS_REGION',
+    'S3_BUCKET_NAME',
+    'CLOUDFRONT_URL',
   ];
   const missingProd = prodRequired.filter((key) => {
     const value = process.env[key];
@@ -79,6 +79,17 @@ if (isProduction) {
   if (missingDevEmail.length > 0) {
     console.warn(
       `[ENV WARN] Missing ${rawEmailProvider} variable(s): ${missingDevEmail.join(', ')}. Password-reset emails will fail until configured.`
+    );
+  }
+
+  const missingDevS3 = ['S3_BUCKET_NAME', 'CLOUDFRONT_URL'].filter((key) => {
+    const value = process.env[key];
+    return !value || value.trim() === '';
+  });
+
+  if (missingDevS3.length > 0) {
+    console.warn(
+      `[ENV WARN] Missing S3/CloudFront variable(s): ${missingDevS3.join(', ')}. Image uploads will fail until configured.`
     );
   }
 }
@@ -130,6 +141,19 @@ const appUrl = (
   `http://localhost:${parsedPort}`
 ).replace(/\/+$/, '');
 
+const cloudfrontUrl = (process.env.CLOUDFRONT_URL?.trim() || '').replace(/\/+$/, '');
+if (cloudfrontUrl) {
+  try {
+    const parsedCf = new URL(cloudfrontUrl);
+    if (!['https:', 'http:'].includes(parsedCf.protocol)) {
+      throw new Error('Invalid protocol');
+    }
+  } catch {
+    console.error('[ENV ERROR] CLOUDFRONT_URL must be a valid http(s) URL.');
+    process.exit(1);
+  }
+}
+
 export const env = Object.freeze({
   port: parsedPort,
   nodeEnv,
@@ -138,6 +162,11 @@ export const env = Object.freeze({
   frontendUrl,
   appUrl,
   databaseUrl: process.env.DATABASE_URL.trim(),
+  aws: Object.freeze({
+    region: process.env.AWS_REGION?.trim() || 'ap-south-1',
+    s3BucketName: process.env.S3_BUCKET_NAME?.trim() || '',
+    cloudfrontUrl,
+  }),
   cloudinary: Object.freeze({
     cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() || '',
     apiKey: process.env.CLOUDINARY_API_KEY?.trim() || '',

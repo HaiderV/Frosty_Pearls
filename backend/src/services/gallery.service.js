@@ -1,5 +1,5 @@
 import { query, pool } from '../config/db.js';
-import { uploadImage, deleteImage } from './cloudinary.service.js';
+import { uploadImage, deleteImage } from './s3.service.js';
 import { isValidUUID } from '../utils/gallery.validation.js';
 
 function createHttpError(message, statusCode) {
@@ -140,7 +140,7 @@ export async function createGalleryImage(fields, imageFile) {
   } catch (err) {
     await client.query('ROLLBACK');
     await deleteImage(uploaded.publicId).catch((e) =>
-      console.error('[CLOUDINARY] Failed to clean up gallery image after failed insert:', e.message)
+      console.error('[S3] Failed to clean up gallery image after failed insert:', e.message)
     );
     throw err;
   } finally {
@@ -215,7 +215,7 @@ export async function updateGalleryImage(id, fields, imageFile) {
 
     if (imageFile && existing.cloudinary_public_id) {
       await deleteImage(existing.cloudinary_public_id).catch((e) =>
-        console.error('[CLOUDINARY] Failed to delete old gallery image:', e.message)
+        console.error('[S3] Failed to delete old gallery image:', e.message)
       );
     }
 
@@ -224,7 +224,7 @@ export async function updateGalleryImage(id, fields, imageFile) {
     await client.query('ROLLBACK');
     if (newPublicId) {
       await deleteImage(newPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to clean up new gallery image after failed update:', e.message)
+        console.error('[S3] Failed to clean up new gallery image after failed update:', e.message)
       );
     }
     throw err;
@@ -250,7 +250,7 @@ export async function softDeleteGalleryImage(id) {
   const deleted = rows[0];
   if (deleted.cloudinary_public_id) {
     await deleteImage(deleted.cloudinary_public_id).catch((e) =>
-      console.error('[CLOUDINARY] Failed to delete gallery image:', e.message)
+      console.error('[S3] Failed to delete gallery image:', e.message)
     );
   }
 

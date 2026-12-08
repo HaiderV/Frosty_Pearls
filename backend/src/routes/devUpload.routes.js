@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { uploadSingleImage } from '../middleware/upload.middleware.js';
-import { uploadImage } from '../services/cloudinary.service.js';
+import { uploadImage } from '../services/s3.service.js';
 
 const router = Router();
 
-// Temporary development-only endpoint for testing Cloudinary uploads
+// Temporary development-only endpoint for testing S3 uploads
 router.post('/', uploadSingleImage, async (req, res) => {
   const uploaded = await uploadImage({
     buffer: req.file.buffer,

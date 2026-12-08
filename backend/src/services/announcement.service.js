@@ -1,6 +1,6 @@
 import { query } from '../config/db.js';
 import { isValidUUID, assertValidDateRange } from '../utils/announcement.validation.js';
-import { deleteImage, uploadImage } from './cloudinary.service.js';
+import { deleteImage, deleteImageByUrl, uploadImage } from './s3.service.js';
 
 function createHttpError(message, statusCode) {
   const err = new Error(message);
@@ -169,7 +169,7 @@ export async function createAnnouncement(fields, imageFile) {
     if (uploaded?.publicId) {
       await deleteImage(uploaded.publicId).catch((cleanupError) =>
         console.error(
-          '[CLOUDINARY] Failed to clean up announcement image after failed insert:',
+          '[S3] Failed to clean up announcement image after failed insert:',
           cleanupError.message
         )
       );
@@ -237,12 +237,21 @@ export async function updateAnnouncement(id, fields, imageFile) {
 
     if (rows.length === 0) throw createHttpError('Announcement not found.', 404);
 
+    if (imageFile && existing.image_url) {
+      await deleteImageByUrl(existing.image_url).catch((cleanupError) =>
+        console.error(
+          '[S3] Failed to delete old announcement image:',
+          cleanupError.message
+        )
+      );
+    }
+
     return rows[0];
   } catch (error) {
     if (uploaded?.publicId) {
       await deleteImage(uploaded.publicId).catch((cleanupError) =>
         console.error(
-          '[CLOUDINARY] Failed to clean up replacement announcement image after failed update:',
+          '[S3] Failed to clean up replacement announcement image after failed update:',
           cleanupError.message
         )
       );
@@ -259,11 +268,22 @@ export async function softDeleteAnnouncement(id) {
   const { rows } = await query(
     `DELETE FROM announcements
      WHERE id = $1
-     RETURNING id, title;`,
+     RETURNING id, title, image_url;`,
     [id]
   );
 
   if (rows.length === 0) throw createHttpError('Announcement not found.', 404);
-  return rows[0];
+
+  const deleted = rows[0];
+  if (deleted.image_url) {
+    await deleteImageByUrl(deleted.image_url).catch((cleanupError) =>
+      console.error(
+        '[S3] Failed to delete announcement image:',
+        cleanupError.message
+      )
+    );
+  }
+
+  return { id: deleted.id, title: deleted.title };
 }
 

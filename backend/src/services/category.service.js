@@ -1,5 +1,5 @@
 import { query, pool } from '../config/db.js';
-import { uploadImage, deleteImage } from './cloudinary.service.js';
+import { uploadImage, deleteImage } from './s3.service.js';
 import { generateSlug, isValidUUID } from '../utils/category.validation.js';
 
 function createHttpError(message, statusCode) {
@@ -263,7 +263,7 @@ export async function createCategory(fields, imageFile) {
     await client.query('ROLLBACK');
     if (cloudinaryPublicId) {
       await deleteImage(cloudinaryPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to clean up image after failed insert:', e.message)
+        console.error('[S3] Failed to clean up image after failed insert:', e.message)
       );
     }
     throw err;
@@ -363,7 +363,7 @@ export async function updateCategory(id, fields, imageFile) {
     const oldPublicId = existing.cloudinary_public_id;
     if (imageFile && oldPublicId) {
       await deleteImage(oldPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to delete old category image:', e.message)
+        console.error('[S3] Failed to delete old category image:', e.message)
       );
     }
 
@@ -372,7 +372,7 @@ export async function updateCategory(id, fields, imageFile) {
     await client.query('ROLLBACK');
     if (newPublicId) {
       await deleteImage(newPublicId).catch((e) =>
-        console.error('[CLOUDINARY] Failed to clean up new image after failed update:', e.message)
+        console.error('[S3] Failed to clean up new image after failed update:', e.message)
       );
     }
     throw err;
@@ -410,7 +410,7 @@ export async function softDeleteCategory(id) {
     const deleted = rows[0];
     if (deleted.cloudinary_public_id) {
       await deleteImage(deleted.cloudinary_public_id).catch((e) =>
-        console.error('[CLOUDINARY] Failed to delete category image:', e.message)
+        console.error('[S3] Failed to delete category image:', e.message)
       );
     }
 

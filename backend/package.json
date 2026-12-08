@@ -10,9 +10,11 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "setup:admin": "node src/scripts/seedAdmin.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "migrate:s3": "node src/scripts/migrateCloudinaryToS3.js",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
     "@emailjs/nodejs": "^5.0.2",
     "better-auth": "^1.7.29",
     "cloudinary": "^2.11.0",
