@@ -155,3 +155,45 @@ export async function deleteImage(publicId) {
   }
 }
 
+export function extractCloudinaryPublicId(imageUrl) {
+  if (typeof imageUrl !== 'string' || !imageUrl.trim()) return null;
+
+  try {
+    const parsed = new URL(imageUrl.trim());
+    if (
+      parsed.hostname !== 'res.cloudinary.com' &&
+      !parsed.hostname.endsWith('.cloudinary.com')
+    ) {
+      return null;
+    }
+
+    const uploadMarker = '/upload/';
+    const uploadIdx = parsed.pathname.indexOf(uploadMarker);
+    if (uploadIdx === -1) return null;
+
+    let assetPath = parsed.pathname.slice(uploadIdx + uploadMarker.length);
+    assetPath = assetPath.replace(/^v\d+\//, '');
+    assetPath = decodeURIComponent(assetPath).replace(/\.[^/.]+$/, '');
+
+    if (
+      !assetPath ||
+      assetPath.includes('..') ||
+      !assetPath.startsWith(`${CLOUDINARY_ROOT_FOLDER}/`)
+    ) {
+      return null;
+    }
+
+    return assetPath;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteImageByUrl(imageUrl) {
+  const publicId = extractCloudinaryPublicId(imageUrl);
+  if (!publicId) {
+    return { deleted: false, skipped: true };
+  }
+  return deleteImage(publicId);
+}
+
